@@ -13,6 +13,8 @@ const __dirname = path.dirname(__filename);
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+app.disable('x-powered-by');
+
 // Middleware
 app.use(compression());
 app.use(morgan('dev'));
@@ -53,8 +55,8 @@ app.get('/', validate(HomeQuerySchema), (req: Request, res: Response) => {
   const name = (req.query.name as string) || 'World';
   
   // HTMX Partial Render Check
-  if (req.headers['hx-request']) {
-    return res.send(`<h1 class="title">Hello, ${name}! (via HTMX)</h1>`);
+  if (req.get('HX-Request') === 'true') {
+    return res.render('partials/greeting', { name });
   }
   
   res.render('home', {

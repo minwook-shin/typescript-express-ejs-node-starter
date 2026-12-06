@@ -28,5 +28,16 @@ describe('Server Integration Tests', () => {
       // Should not contain full HTML layout
       expect(response.text).not.toContain('<!DOCTYPE html>');
     });
+
+    it('should escape user input in HTMX partials', async () => {
+      const response = await request(app)
+        .get('/')
+        .query({ name: '<script>alert(1)</script>' })
+        .set('hx-request', 'true');
+
+      expect(response.status).toBe(200);
+      expect(response.text).toContain('&lt;script&gt;alert(1)&lt;/script&gt;');
+      expect(response.text).not.toContain('<script>alert(1)</script>');
+    });
   });
 });
